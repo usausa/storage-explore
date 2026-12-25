@@ -12,4 +12,7 @@
     <File Path="StorageExplore.sln.DotSettings" />
   </Folder>
   <Project Path="StorageExplore/StorageExplore.csproj" />
+  <Folder Name="/Test/">
+    <Project Path="tests/StorageExplore.Tests/StorageExplore.Tests.csproj" />
+  </Folder>
 </Solution>

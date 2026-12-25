@@ -28,7 +28,6 @@ public static class FileEndpoint
     //--------------------------------------------------------------------------------
 
     private static IResult HandleDownload(
-        HttpContext context,
         string bucket,
         string path,
         FileStorageService storage)
@@ -47,8 +46,7 @@ public static class FileEndpoint
             return Results.NotFound();
         }
 
-        context.Response.Headers["Content-Disposition"] = $"attachment; filename=\"{fileInfo.Name}\"";
-        return Results.Stream(stream, "application/octet-stream", enableRangeProcessing: false);
+        return Results.Stream(stream, "application/octet-stream", fileDownloadName: fileInfo.Name, enableRangeProcessing: false);
     }
 
     private static IResult HandlePreview(
