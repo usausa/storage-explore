@@ -375,11 +375,11 @@ public partial class FileBrowser
     // Upload
     //--------------------------------------------------------------------------------
 
-    private Task ShowUploadDialog() => upload.OpenFilePickerAsync().AsTask();
+    private Task ShowUploadDialog() => upload.OpenFilePickerAsync();
 
-    private Task ShowUploadFolderDialog() => upload.OpenFolderPickerAsync().AsTask();
+    private Task ShowUploadFolderDialog() => upload.OpenFolderPickerAsync();
 
-    private Task CancelUpload() => upload.CancelAsync().AsTask();
+    private Task CancelUpload() => upload.CancelAsync();
 
     private async Task OnUploadStarting(FileUploadStartingEventArgs e)
     {
