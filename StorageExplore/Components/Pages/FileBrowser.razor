@@ -97,6 +97,15 @@
         </div>
     }
 
+    @if (operationError is not null)
+    {
+        <div class="fb-error-toast" role="alert">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>@operationError</span>
+            <button class="btn-se-icon" @onclick="() => operationError = null"><i class="bi bi-x"></i></button>
+        </div>
+    }
+
     @if (uploadError is not null)
     {
         <div class="fb-error-toast">

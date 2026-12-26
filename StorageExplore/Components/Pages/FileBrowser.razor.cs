@@ -20,6 +20,7 @@ public partial class FileBrowser
     private FileItem? selectedItem;
     private FileItem? previewItem;
     private bool isLoading;
+    private string? operationError;
     private ViewMode viewMode = ViewMode.List;
     private SortField sortField = SortField.Name;
     private bool sortDescending;
@@ -114,12 +115,18 @@ public partial class FileBrowser
     private async Task LoadItems()
     {
         isLoading = true;
+        operationError = null;
         selectedItem = null;
         try
         {
             var bucket = Bucket;
             var path = Path ?? string.Empty;
             items = await Task.Run(() => Storage.GetItems(bucket, path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            items = [];
+            operationError = $"Failed to load files: {ex.Message}";
         }
         finally
         {
@@ -195,18 +202,26 @@ public partial class FileBrowser
         focusNewFolderInput = true;
     }
 
-    private Task CreateFolder()
+    private async Task CreateFolder()
     {
         if (String.IsNullOrWhiteSpace(newFolderName))
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        var folderPath = String.IsNullOrEmpty(Path) ? newFolderName : $"{Path}/{newFolderName}";
-        Storage.CreateDirectory(Bucket, folderPath);
-        showNewFolder = false;
-        newFolderName = string.Empty;
-        return LoadItems();
+        operationError = null;
+        try
+        {
+            var folderPath = String.IsNullOrEmpty(Path) ? newFolderName : $"{Path}/{newFolderName}";
+            Storage.CreateDirectory(Bucket, folderPath);
+            showNewFolder = false;
+            newFolderName = string.Empty;
+            await LoadItems();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            operationError = $"Failed to create folder: {ex.Message}";
+        }
     }
 
     private Task OnNewFolderKeyDown(KeyboardEventArgs e)
@@ -241,17 +256,26 @@ public partial class FileBrowser
         showDeleteConfirm = true;
     }
 
-    private Task ConfirmDelete()
+    private async Task ConfirmDelete()
     {
         if (selectedItem is null)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        Storage.Delete(Bucket, selectedItem.RelativePath, recursive: true);
-        showDeleteConfirm = false;
-        selectedItem = null;
-        return LoadItems();
+        operationError = null;
+        try
+        {
+            Storage.Delete(Bucket, selectedItem.RelativePath, recursive: true);
+            showDeleteConfirm = false;
+            selectedItem = null;
+            await LoadItems();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            showDeleteConfirm = false;
+            operationError = $"Failed to delete: {ex.Message}";
+        }
     }
 
     //--------------------------------------------------------------------------------
@@ -265,30 +289,37 @@ public partial class FileBrowser
         renameError = null;
     }
 
-    private Task ConfirmRename()
+    private async Task ConfirmRename()
     {
         if ((renamingItem is null) || String.IsNullOrWhiteSpace(renameValue))
         {
-            return Task.CompletedTask;
+            return;
         }
 
         if (renameValue == renamingItem.Name)
         {
             CancelRename();
-            return Task.CompletedTask;
+            return;
         }
 
-        var newPath = Storage.Rename(Bucket, renamingItem.RelativePath, renameValue.Trim());
-        if (newPath is null)
-        {
-            renameError = "Rename failed. Name may already exist or contain invalid characters.";
-            return Task.CompletedTask;
-        }
-
-        renamingItem = null;
-        renameValue = string.Empty;
         renameError = null;
-        return LoadItems();
+        try
+        {
+            var newPath = Storage.Rename(Bucket, renamingItem.RelativePath, renameValue.Trim());
+            if (newPath is null)
+            {
+                renameError = "Rename failed. Name may already exist or contain invalid characters.";
+                return;
+            }
+
+            renamingItem = null;
+            renameValue = string.Empty;
+            await LoadItems();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            renameError = $"Rename failed: {ex.Message}";
+        }
     }
 
     private void CancelRename()
