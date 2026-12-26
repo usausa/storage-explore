@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using StorageExplore.Endpoints;
 using StorageExplore.Services;
@@ -23,8 +24,9 @@ public sealed class DownloadTests
         {
             await File.WriteAllTextAsync(Path.Combine(directory.FullName, name), "contents", token);
             var builder = WebApplication.CreateBuilder();
+            builder.Logging.ClearProviders();
             builder.WebHost.UseTestServer();
-            builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+            builder.Services.AddDataProtection().PersistKeysToFileSystem(directory.CreateSubdirectory("keys")).UseEphemeralDataProtectionProvider();
             builder.Services.AddAntiforgery();
             builder.Services.AddSingleton(FileStorageServiceFactory(directory.FullName));
             await using var app = builder.Build();

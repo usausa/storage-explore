@@ -49,8 +49,8 @@ public sealed class FileBrowserTests
             using var locked = File.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
             using var context = CreateContext(directory.FullName);
             var component = context.Render<FileBrowser>(p => p.AddCascadingValue("Bucket", "test"));
-            component.WaitForAssertion(() => Assert.Single(component.FindAll("[title='Delete']")));
-            component.Find("[title='Delete']").Click();
+            component.WaitForAssertion(() => Assert.Single(component.FindAll(".fb-list-row:not(.fb-row-folder) [title='Delete']")));
+            component.Find(".fb-list-row:not(.fb-row-folder) [title='Delete']").Click();
 
             component.Find(".fb-modal-footer .btn-se-primary").Click();
 
@@ -73,8 +73,8 @@ public sealed class FileBrowserTests
             using var locked = File.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
             using var context = CreateContext(directory.FullName);
             var component = context.Render<FileBrowser>(p => p.AddCascadingValue("Bucket", "test"));
-            component.WaitForAssertion(() => Assert.Single(component.FindAll("[title='Rename']")));
-            component.Find("[title='Rename']").Click();
+            component.WaitForAssertion(() => Assert.Single(component.FindAll(".fb-list-row:not(.fb-row-folder) [title='Rename']")));
+            component.Find(".fb-list-row:not(.fb-row-folder) [title='Rename']").Click();
             component.Find(".fb-rename-input").Input("renamed.txt");
 
             component.Find(".fb-rename-inline [title='Confirm']").Click();
@@ -108,7 +108,7 @@ public sealed class FileBrowserTests
     {
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
-        context.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        context.Services.AddDataProtection().PersistKeysToFileSystem(Directory.CreateDirectory(Path.Combine(path, "keys"))).UseEphemeralDataProtectionProvider();
         context.Services.AddSingleton(new FileStorageService(NullLogger<FileStorageService>.Instance,
             Options.Create(new FileStorageSetting { Buckets = new() { ["test"] = path } })));
         return context;
