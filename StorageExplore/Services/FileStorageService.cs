@@ -8,6 +8,8 @@ using StorageExplore.Models;
 #pragma warning disable CA1002
 public sealed class FileStorageService
 {
+    private static readonly StringComparison PathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
     private readonly ILogger<FileStorageService> log;
 
     private readonly Dictionary<string, string> resolvedBuckets;
@@ -63,7 +65,7 @@ public sealed class FileStorageService
 
     private static bool IsUnderBucket(string bucketPath, string fullPath)
     {
-        if (String.Equals(fullPath, bucketPath, StringComparison.OrdinalIgnoreCase))
+        if (String.Equals(fullPath, bucketPath, PathComparison))
         {
             return true;
         }
@@ -71,7 +73,7 @@ public sealed class FileStorageService
         var bucketRoot = Path.EndsInDirectorySeparator(bucketPath)
             ? bucketPath
             : bucketPath + Path.DirectorySeparatorChar;
-        return fullPath.StartsWith(bucketRoot, StringComparison.OrdinalIgnoreCase);
+        return fullPath.StartsWith(bucketRoot, PathComparison);
     }
 
     private static bool ContainsLink(string bucketPath, string fullPath)
@@ -243,7 +245,7 @@ public sealed class FileStorageService
             throw new InvalidOperationException("Invalid path.");
         }
 
-        if (String.Equals(fullPath, GetBucketPath(bucketName), StringComparison.OrdinalIgnoreCase))
+        if (String.Equals(fullPath, GetBucketPath(bucketName), PathComparison))
         {
             log.WarnBucketRootDeleteRejected(bucketName);
             throw new InvalidOperationException("Bucket root can not be deleted.");
@@ -285,7 +287,7 @@ public sealed class FileStorageService
         var newFullPath = Path.GetFullPath(Path.Combine(parentDir, newName));
 
         var bucketPath = GetBucketPath(bucketName)!;
-        if (!IsUnderBucket(bucketPath, newFullPath) || String.Equals(newFullPath, bucketPath, StringComparison.OrdinalIgnoreCase))
+        if (!IsUnderBucket(bucketPath, newFullPath) || String.Equals(newFullPath, bucketPath, PathComparison))
         {
             log.WarnRenamePathTraversal(bucketName, relativePath, newName);
             return null;

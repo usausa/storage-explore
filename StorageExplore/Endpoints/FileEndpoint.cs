@@ -50,6 +50,7 @@ public static class FileEndpoint
     }
 
     private static IResult HandlePreview(
+        HttpContext context,
         string bucket,
         string path,
         FileStorageService storage)
@@ -68,10 +69,11 @@ public static class FileEndpoint
             return Results.NotFound();
         }
 
-        return Results.Stream(stream, MediaHelper.GetContentType(fileInfo.Extension), enableRangeProcessing: true);
+        return CreatePreviewResult(context, stream, MediaHelper.GetContentType(fileInfo.Extension), fileInfo.Name);
     }
 
     private static IResult HandleThumbnail(
+        HttpContext context,
         string bucket,
         string path,
         FileStorageService storage)
@@ -95,7 +97,18 @@ public static class FileEndpoint
             return Results.NotFound();
         }
 
-        return Results.Stream(stream, MediaHelper.GetContentType(fileInfo.Extension), enableRangeProcessing: true);
+        return CreatePreviewResult(context, stream, MediaHelper.GetContentType(fileInfo.Extension), fileInfo.Name);
+    }
+
+    private static IResult CreatePreviewResult(HttpContext context, Stream stream, string contentType, string fileName)
+    {
+        context.Response.Headers["Content-Security-Policy"] = "sandbox";
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        var inline = (contentType.StartsWith("image/", StringComparison.Ordinal) && (contentType != "image/svg+xml")) ||
+                     contentType.StartsWith("video/", StringComparison.Ordinal) ||
+                     contentType.StartsWith("audio/", StringComparison.Ordinal) ||
+                     (contentType is "application/pdf" or "text/plain");
+        return Results.Stream(stream, contentType, fileDownloadName: inline ? null : fileName, enableRangeProcessing: true);
     }
 
     private static async ValueTask<IResult> HandleUpload(

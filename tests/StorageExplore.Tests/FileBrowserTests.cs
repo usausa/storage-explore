@@ -24,6 +24,7 @@ public sealed class FileBrowserTests
             using var context = CreateContext(directory.FullName);
             var component = context.Render<FileBrowser>(p => p.AddCascadingValue("Bucket", "test"));
             component.FindAll("button").Single(static button => button.TextContent.Contains("New folder", StringComparison.Ordinal)).Click();
+            component.WaitForAssertion(() => Assert.Single(component.FindAll(".fb-new-folder-input")));
             component.Find(".fb-new-folder-input").Input("blocked");
 
             component.Find(".fb-new-folder .btn-se-primary").Click();
