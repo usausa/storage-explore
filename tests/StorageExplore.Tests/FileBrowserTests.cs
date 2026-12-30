@@ -76,6 +76,7 @@ public sealed class FileBrowserTests
             var component = context.Render<FileBrowser>(p => p.AddCascadingValue("Bucket", "test"));
             component.WaitForAssertion(() => Assert.Single(component.FindAll(".fb-list-row:not(.fb-row-folder) [title='Rename']")));
             component.Find(".fb-list-row:not(.fb-row-folder) [title='Rename']").Click();
+            component.WaitForAssertion(() => Assert.Single(component.FindAll(".fb-rename-input")));
             component.Find(".fb-rename-input").Input("renamed.txt");
 
             component.Find(".fb-rename-inline [title='Confirm']").Click();

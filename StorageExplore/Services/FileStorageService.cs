@@ -335,7 +335,7 @@ public sealed class FileStorageService
             return (0, 0);
         }
 
-        var driveInfo = new DriveInfo(Path.GetPathRoot(bucketPath)!);
+        var driveInfo = new DriveInfo(bucketPath);
         return (driveInfo.TotalSize, driveInfo.AvailableFreeSpace);
     }
 }

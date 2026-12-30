@@ -457,12 +457,11 @@ public partial class FileBrowser
 
     private async Task<bool> CheckDuplicates(IEnumerable<FileUploadEntry> entries)
     {
-        var existingNames = items
-            .Where(i => !i.IsDirectory)
-            .Select(i => i.Name)
-            .ToHashSet(StringComparer.Ordinal);
-
-        var duplicates = entries.Where(x => !x.IsFolder && existingNames.Contains(x.Name)).Select(x => x.Name).ToList();
+        var duplicates = entries
+            .Where(entry => !entry.IsFolder)
+            .Where(entry => Storage.GetFileInfo(Bucket, String.IsNullOrEmpty(Path) ? entry.Name : $"{Path}/{entry.Name}") is not null)
+            .Select(entry => entry.Name)
+            .ToList();
         if (duplicates.Count == 0)
         {
             return true;
