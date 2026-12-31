@@ -13,6 +13,7 @@ public partial class FilePreview
     //--------------------------------------------------------------------------------
 
     private string? textContent;
+    private string? error;
 
     //--------------------------------------------------------------------------------
     // Parameter
@@ -41,8 +42,16 @@ public partial class FilePreview
     {
         if (MediaHelper.IsTextFile(Item.Extension))
         {
-            textContent = await Storage.ReadTextAsync(Bucket, Item.RelativePath);
-            textContent ??= string.Empty;
+            error = null;
+            try
+            {
+                textContent = await Storage.ReadTextAsync(Bucket, Item.RelativePath);
+                textContent ??= string.Empty;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                error = $"Failed to load file: {ex.Message}";
+            }
         }
     }
 }

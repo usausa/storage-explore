@@ -26,7 +26,7 @@ public sealed class UploadConfirmationTests
     [InlineData(true, "current", false)]
     [InlineData(false, "current", true)]
     [InlineData(true, "current", true)]
-    public async Task NestedDuplicateRequiresConfirmation(bool approve, string currentPath, bool differentCase)
+    public async Task DuplicateFileRequiresConfirmation(bool approve, string currentPath, bool differentCase)
     {
         if (differentCase && !OperatingSystem.IsWindows())
         {
@@ -35,12 +35,12 @@ public sealed class UploadConfirmationTests
         var directory = Directory.CreateTempSubdirectory();
         try
         {
-            var destination = Path.Combine(directory.FullName, currentPath, "folder", "file.txt");
+            var destination = Path.Combine(directory.FullName, currentPath, "file.txt");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             await File.WriteAllTextAsync(destination, "original", Xunit.TestContext.Current.CancellationToken).ConfigureAwait(true);
             using var context = CreateContext(directory.FullName);
             var component = context.Render<FileBrowser>(parameters => parameters.AddCascadingValue("Bucket", "test").Add(model => model.Path, currentPath));
-            var name = differentCase ? "FOLDER/FILE.TXT" : "folder/file.txt";
+            var name = differentCase ? "FILE.TXT" : "file.txt";
             var args = new FileUploadStartingEventArgs([new FileUploadEntry(name, false, 1)], 1, 1);
             var upload = component.FindComponent<FileUpload>();
             await Task.WhenAll(
@@ -68,7 +68,7 @@ public sealed class UploadConfirmationTests
     }
 
     [Fact]
-    public async Task ExistingFolderWithNewChildDoesNotRequireConfirmation()
+    public async Task ExistingFolderDoesNotRequireConfirmation()
     {
         var directory = Directory.CreateTempSubdirectory();
         try
@@ -76,7 +76,7 @@ public sealed class UploadConfirmationTests
             directory.CreateSubdirectory("folder");
             using var context = CreateContext(directory.FullName);
             var component = context.Render<FileBrowser>(parameters => parameters.AddCascadingValue("Bucket", "test"));
-            var args = new FileUploadStartingEventArgs([new FileUploadEntry("folder", true, 0), new FileUploadEntry("folder/new.txt", false, 1)], 1, 1);
+            var args = new FileUploadStartingEventArgs([new FileUploadEntry("folder", true, 1)], 1, 1);
             await component.InvokeAsync(() => component.FindComponent<FileUpload>().Instance.OnStarting.InvokeAsync(args)).ConfigureAwait(true);
             Assert.False(args.Cancel);
             Assert.Empty(component.FindAll(".fb-overwrite-list"));

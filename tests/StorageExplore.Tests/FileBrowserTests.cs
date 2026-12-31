@@ -43,6 +43,10 @@ public sealed class FileBrowserTests
     [Fact]
     public void FailedDeletionIsDisplayed()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("File lock verification requires Windows.");
+        }
         var directory = Directory.CreateTempSubdirectory();
         try
         {
@@ -67,6 +71,10 @@ public sealed class FileBrowserTests
     [Fact]
     public void FailedRenameIsDisplayed()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("File lock verification requires Windows.");
+        }
         var directory = Directory.CreateTempSubdirectory();
         try
         {

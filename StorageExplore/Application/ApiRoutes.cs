@@ -14,6 +14,9 @@ public static class ApiRoutes
     public static string Upload(string bucket, string path) =>
         $"/api/files/upload/{Uri.EscapeDataString(bucket)}/{EncodePathSegments(path)}";
 
+    public static string Browse(string path) =>
+        String.IsNullOrEmpty(path) ? "/" : $"/browse/{EncodePathSegments(path)}";
+
     private static string EncodePathSegments(string path)
     {
         if (String.IsNullOrEmpty(path))

@@ -142,7 +142,7 @@ public partial class FileBrowser
     {
         selectedItem = null;
         previewItem = null;
-        Navigation.NavigateTo(String.IsNullOrEmpty(path) ? "/" : $"/browse/{path}");
+        Navigation.NavigateTo(ApiRoutes.Browse(path));
     }
 
     private void NavigateUp()
@@ -509,7 +509,7 @@ public partial class FileBrowser
             {
                 Name = parts[i],
                 Path = accumulated,
-                Url = $"/browse/{accumulated}",
+                Url = ApiRoutes.Browse(accumulated),
                 IsLast = i == parts.Length - 1
             });
         }

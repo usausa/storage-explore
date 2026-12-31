@@ -169,24 +169,19 @@ public sealed class FileStorageService
             return null;
         }
 
-        return new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
     }
 
     public async Task<string?> ReadTextAsync(string bucketName, string relativePath, int maxLength = 100_000)
     {
-        var fullPath = ResolvePath(bucketName, relativePath);
-        if ((fullPath is null) || !File.Exists(fullPath))
+        await using var stream = OpenRead(bucketName, relativePath);
+        if ((stream is null) || (stream.Length > maxLength))
         {
             return null;
         }
 
-        var info = new FileInfo(fullPath);
-        if (info.Length > maxLength)
-        {
-            return null;
-        }
-
-        return await File.ReadAllTextAsync(fullPath);
+        using var reader = new StreamReader(stream);
+        return await reader.ReadToEndAsync();
     }
 
     public async Task SaveFileAsync(string bucketName, string relativePath, Stream content)
@@ -293,7 +288,7 @@ public sealed class FileStorageService
             return null;
         }
 
-        if (File.Exists(newFullPath) || Directory.Exists(newFullPath))
+        if (!String.Equals(newFullPath, fullPath, PathComparison) && (File.Exists(newFullPath) || Directory.Exists(newFullPath)))
         {
             log.WarnRenameTargetExists(newFullPath);
             return null;

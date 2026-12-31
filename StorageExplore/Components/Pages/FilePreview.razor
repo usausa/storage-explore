@@ -51,7 +51,13 @@
         else if (IsTextFile(Item.Extension))
         {
             <div class="fp-text-wrap">
-                @if (textContent is null)
+                @if (error is not null)
+                {
+                    <div class="fp-center">
+                        <p style="color: var(--se-text-muted);">@error</p>
+                    </div>
+                }
+                else if (textContent is null)
                 {
                     <div class="fp-center">
                         <div class="spinner-se spinner-se-lg" role="status"></div>

@@ -68,6 +68,31 @@ public sealed class PathBoundaryTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DirectoryLinksAreRejected(bool broken)
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var bucket = directory.CreateSubdirectory("bucket");
+            var outside = directory.CreateSubdirectory("outside");
+            var link = Path.Combine(bucket.FullName, "link");
+            Directory.CreateSymbolicLink(link, outside.FullName);
+            if (broken)
+            {
+                outside.Delete();
+            }
+
+            Assert.Null(CreateService(bucket.FullName).ResolvePath("test", "link/secret.txt"));
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
     private static FileStorageService CreateService(string path) =>
         new(NullLogger<FileStorageService>.Instance, Options.Create(new FileStorageSetting { Buckets = new() { ["test"] = path } }));
 }
